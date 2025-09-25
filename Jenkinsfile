@@ -1,26 +1,23 @@
 pipeline {
     agent any
-
     environment {
-        DOCKERHUB_CREDENTIALS = 'dockerhub-id'       // Docker Hub credentials ID
-        GITHUB_CREDENTIALS = 'github-quickblog'      // GitHub credentials ID
-        IMAGE_NAME = 'bharathi136/quickblog:latest'  // Docker image
-        KUBE_CONFIG = '/var/lib/jenkins/.kube/config' // Kubeconfig path for Jenkins user
+        DOCKERHUB_CRED = 'dockerhub-id'         // Docker Hub credential ID
+        GITHUB_CRED   = 'github-quickblog'      // GitHub credential ID
+        IMAGE_NAME    = 'bharathi136/quickblog' // Docker image name
+        IMAGE_TAG     = 'latest'                // Docker image tag
     }
-
     options {
-        skipDefaultCheckout(true) // Avoid double Git checkout
-        timestamps()              // Add timestamps to console logs
+        timestamps()      // Show timestamps in console log
+        skipDefaultCheckout(true)
     }
-
     stages {
 
         stage('Checkout Source') {
             steps {
                 git(
                     url: 'https://github.com/Bharathi1306/QuickBlog-DevOps',
-                    branch: 'master',
-                    credentialsId: "${GITHUB_CREDENTIALS}"
+                    credentialsId: "${GITHUB_CRED}",
+                    branch: 'master'
                 )
             }
         }
@@ -28,8 +25,7 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 script {
-                    // Ensure Jenkins user can access Docker without sudo
-                    sh "docker build -t ${IMAGE_NAME} ."
+                    sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
                 }
             }
         }
@@ -37,8 +33,13 @@ pipeline {
         stage('Push Docker Image') {
             steps {
                 script {
-                    withDockerRegistry(credentialsId: "${DOCKERHUB_CREDENTIALS}", url: '') {
-                        sh "docker push ${IMAGE_NAME}"
+                    withCredentials([usernamePassword(
+                        credentialsId: "${DOCKERHUB_CRED}",
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )]) {
+                        sh "echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin"
+                        sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
                     }
                 }
             }
@@ -46,24 +47,22 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                script {
-                    // Apply Kubernetes manifests using Jenkins user's kubeconfig
-                    sh "kubectl apply -f quickblog.yaml --kubeconfig ${KUBE_CONFIG}"
-                }
+                echo "Kubernetes deployment placeholder – add kubectl commands here"
+                // Example:
+                // sh "kubectl apply -f k8s-deployment.yaml"
             }
         }
     }
-
     post {
         always {
             echo "Cleaning up workspace..."
             cleanWs()
         }
         success {
-            echo "✅ QuickBlog Pipeline completed successfully!"
+            echo "✅ Pipeline completed successfully!"
         }
         failure {
-            echo "❌ Pipeline failed. Check the logs above for errors."
+            echo "❌ Pipeline failed. Check logs above for errors."
         }
     }
 }
