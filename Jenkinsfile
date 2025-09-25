@@ -11,7 +11,6 @@ pipeline {
     options {
         skipDefaultCheckout(true) // Avoid double Git checkout
         timestamps()              // Add timestamps to console logs
-        ansiColor('xterm')        // For colored logs
     }
 
     stages {
