@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quickblog-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quickblog
+  template:
+    metadata:
+      labels:
+        app: quickblog
+    spec:
+      containers:
+        - name: quickblog
+          image: bharathi136/quickblog:latest   # your Docker image
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+

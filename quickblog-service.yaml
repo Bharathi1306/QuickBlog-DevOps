@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: quickblog-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: quickblog
+  ports:
+    - port: 80
+      targetPort: 3000
+

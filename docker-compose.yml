@@ -1,0 +1,8 @@
+# docker-compose.yml example
+version: "3"
+services:
+  quickblog:
+    image: bharathi136/quickblog:latest
+    ports:
+      - "31000:3000"
+
